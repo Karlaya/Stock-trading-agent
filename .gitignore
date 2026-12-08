@@ -1,0 +1,33 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Secrets & Local Runtime State (NEVER commit!)
+.env
+.env.*
+!.env.example
+.adk/
+*.json.key
+credentials.json
+data/*.db
+data/*.db-journal
+data/*.sqlite*
+
+# Test & Lint Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Terraform State
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/terraform.tfvars
+infra/terraform/.terraform.lock.hcl

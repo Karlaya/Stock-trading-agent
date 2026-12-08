@@ -1,0 +1,70 @@
+name: Deploy Geo-Equity Advisor (Manual Dispatch)
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Target environment"
+        required: true
+        default: "dev"
+        type: choice
+        options:
+          - dev
+          - staging
+      deployment_target:
+        description: "Target runtime (cloud_run or agent_engine)"
+        required: true
+        default: "cloud_run"
+        type: choice
+        options:
+          - cloud_run
+          - agent_engine
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    name: Build & Deploy via ADK CLI / Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via Workload Identity Federation
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ADK CLI
+        run: pip install -e .
+
+      - name: Deploy to Cloud Run using ADK CLI
+        if: inputs.deployment_target == 'cloud_run'
+        run: |
+          adk deploy cloud_run \
+            --project="${{ vars.GCP_PROJECT_ID }}" \
+            --region="${{ vars.GCP_REGION }}" \
+            --service_name="geo-equity-advisor-${{ inputs.environment }}" \
+            --app_name="geo_equity_advisor" \
+            geo_equity_advisor
+
+      - name: Deploy to Vertex AI Agent Engine using ADK CLI
+        if: inputs.deployment_target == 'agent_engine'
+        run: |
+          adk deploy agent_engine \
+            --project="${{ vars.GCP_PROJECT_ID }}" \
+            --region="${{ vars.GCP_REGION }}" \
+            --staging_bucket="gs://${{ vars.GCP_PROJECT_ID }}-geo-equity-advisor-evals-${{ inputs.environment }}" \
+            --display_name="geo-equity-advisor-${{ inputs.environment }}" \
+            geo_equity_advisor

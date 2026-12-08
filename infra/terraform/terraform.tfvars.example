@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars locally (never commit real secrets or private project IDs).
+project_id                    = "your-gcp-sandbox-project-id"
+region                        = "us-central1"
+environment                   = "dev"
+service_name                  = "geo-equity-advisor"
+container_image               = "us-central1-docker.pkg.dev/your-gcp-sandbox-project-id/geo-equity-advisor-dev/agent:latest"
+fast_model_name               = "gemini-2.5-flash"
+reasoning_model_name          = "gemini-2.5-pro"
+max_single_order_notional_usd = 25000
